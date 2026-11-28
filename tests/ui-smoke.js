@@ -689,6 +689,16 @@ async function runSmoke(opts={}){
       const oc=window.confirm;window.confirm=()=>true;$('ovDefReset').click();await wait(80);window.confirm=oc;
       ok(!(store.settings.ovDefaults||{})[key]&&lastResult.m.bed===fac,'Standard zurückgesetzt: wieder Werkswert');
       store.settings.ovDefaults=JSON.parse(d0)||undefined;persist();openOverrideDialog();await wait(50); }
+    /* Druckbett auf dem Server (tools/prefs.py „device“): gilt in jedem Browser – Server nachgebaut */
+    { const b0=store.settings.bedKind||'stock',sel=$('bedKind'),of=window.fetch,posts=[];
+      window.fetch=(u,o)=>{u=String(u);if(u.startsWith('api/prefs')){if(o&&o.method==='POST'){posts.push(JSON.parse(o.body));return Promise.resolve(new Response('{}',{status:200}))}
+        return Promise.resolve(new Response(JSON.stringify({ovDefaults:store.settings.ovDefaults||{},device:{bedKind:'alu'}}),{status:200}))}return of(u,o)};
+      try{ prefsOnServer=true;sel.value='alu';sel.dispatchEvent(new Event('change'));await wait(50);
+        ok(posts.some(b=>b.key==='device'&&b.value.bedKind==='alu'),'Druckbett auf dem Server gespeichert ('+JSON.stringify(posts)+')');
+        store.settings.bedKind='stock';sel.value='stock';await prefsPull();
+        ok(store.settings.bedKind==='alu'&&sel.value==='alu','Druckbett vom Server übernommen (anderer Browser)'); }
+      catch(e){ok(false,'Druckbett auf dem Server: '+e.message)}
+      finally{ prefsOnServer=false;window.fetch=of;store.settings.bedKind=b0;sel.value=b0;persist();update(); } }
     openOverrideDialog('Tempo');await wait(50);
     ok($('ovTabs').querySelector('.ov-tab.on')?.dataset.tab==='Tempo','Dialog: Reiter Tempo aktiv');
     ok([...$('ovRows').querySelectorAll('.ov-row')].filter(r=>!r.hidden).every(r=>r.dataset.theme==='Tempo'),'Reiter zeigt nur Tempo-Werte');

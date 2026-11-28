@@ -7,7 +7,7 @@ Wofür: Umzug Mac ↔ Home-Assistant-Add-on, Sicherung vor Experimenten.
 Format: JSON mit format/version – kein ZIP. Alles, was hineingehört, ist ohnehin JSON (wenige 100 KB); ohne
 Dateien im Archiv gibt es keine Pfade (Path-Traversal) und kein Entpacken (ZIP-Bombe). Aufbau:
   {format: "druckwerkstatt-backup", version: 1, exported: <Unix-Zeit>,
-   server: {spools: <wie GET /api/spools/export, ohne host>, prefs: {ovDefaults: {…}}},
+   server: {spools: <wie GET /api/spools/export, ohne host>, prefs: {ovDefaults: {…}, device: {bedKind}}},
    browser: {profiles, settings, last}}      ← hängt die Seite an (js/backup-ui.js), der Server prüft nur die Form
 
 Drin: Spulen mit Druckhistorie und Preisen (tools/spools.py), eigene Standardwerte je Drucker/Filament (tools/prefs.py),
@@ -125,7 +125,7 @@ def validate(data):
         if not isinstance(pr, dict) or set(pr) - set(prefs.KEYS):
             raise BackupError("Standardwerte: unbekannter Inhalt")
         try:
-            out["prefs"] = {k: prefs.clean_defaults(pr.get(k) or {}) for k in prefs.KEYS}
+            out["prefs"] = {k: prefs.clean(k, pr.get(k) or {}) for k in prefs.KEYS}
         except prefs.PrefsError as e:
             raise BackupError("Standardwerte: " + str(e)) from None
     if out["spools"] is None and out["prefs"] is None:
@@ -172,7 +172,7 @@ def restore(data, mode, spool_path=None, prefs_path=None):
             for k in prefs.KEYS:
                 merged = dict(cur.get(k) or {}, **src["prefs"][k]) if mode == "merge" else src["prefs"][k]
                 try:
-                    cur[k] = prefs.clean_defaults(merged)
+                    cur[k] = prefs.clean(k, merged)
                 except prefs.PrefsError as e:   # z. B. zusammen mehr als MAX_ENTRIES
                     raise BackupError("Standardwerte: " + str(e)) from None
             res["prefs"] = {"entries": len(cur.get("ovDefaults") or {})}

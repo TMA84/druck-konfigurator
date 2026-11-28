@@ -15,9 +15,10 @@ function fillNozzleMaterialSelect(){
 
 $('supportLevel').addEventListener('change',()=>{const a=supportProfile($('supportLevel').value).angle;$('thresh').value=a;$('threshVal').textContent=a+'°';Viewer.colorize(+$('thresh').value)});
 ['material','nozD','nozM'].forEach(id=>$(id).addEventListener('change',()=>{store.last[id]=$(id).value;persist();update()}));
-// Druckbett (Kobra S1): Werksbett oder dickes Alu-Bett – Gerätesache, gilt für alle Aufträge (store.settings.bedKind)
+// Druckbett (Kobra S1): Werksbett oder dickes Alu-Bett – Gerätesache, gilt für alle Aufträge (store.settings.bedKind,
+// mit Server auch für alle Browser: js/overrides-ui.js devicePush/prefsPull, tools/prefs.py „device“)
 $('bedKind').value=store.settings.bedKind==='alu'?'alu':'stock';
-$('bedKind').addEventListener('change',e=>{store.settings.bedKind=e.currentTarget.value;persist();update()});
+$('bedKind').addEventListener('change',e=>{store.settings.bedKind=e.currentTarget.value;persist();update();if(typeof devicePush==='function')devicePush()});
 ['object','goal','load','support','supportLevel'].forEach(id=>$(id).addEventListener('change',update));
 $('printer').addEventListener('change',()=>{store.last.printer=$('printer').value;persist();fillNozzleMaterialSelect();store.last.nozM=$('nozM').value;persist();update()});
 

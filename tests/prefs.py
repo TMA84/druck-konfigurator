@@ -27,7 +27,7 @@ def fails(name, fn, text):
 
 
 path = os.path.join(tempfile.mkdtemp(), "prefs.json")
-check("leer am Anfang", prefs.api_get(path) == {"ovDefaults": {}})
+check("leer am Anfang", prefs.api_get(path) == {"ovDefaults": {}, "device": {}})
 v = {"kobra_s1|abs": {"bed": 105, "fan": 5, "seam": "Hinten", "retr_len": 1.3}, "kobra_s1|sl_pla_plus2": {"nozzle": 215}}
 r = prefs.api_post({"key": "ovDefaults", "value": v}, path)
 check("gespeichert und zurückgegeben", r["ovDefaults"] == v, r)
@@ -40,5 +40,11 @@ fails("Schlüssel ohne Drucker|Filament", lambda: prefs.api_post({"key": "ovDefa
 fails("Feldname mit Sonderzeichen", lambda: prefs.api_post({"key": "ovDefaults", "value": {"kobra_s1|abs": {"bed;rm": 1}}}, path), "Ungültiges Feld")
 fails("Wert als Objekt", lambda: prefs.api_post({"key": "ovDefaults", "value": {"kobra_s1|abs": {"bed": {"x": 1}}}}, path), "Ungültiger Wert")
 fails("zu langer Text", lambda: prefs.api_post({"key": "ovDefaults", "value": {"kobra_s1|abs": {"seam": "x" * 100}}}, path), "Ungültiger Wert")
+# Druckbett (Gerät): gilt in jedem Browser
+r = prefs.api_post({"key": "device", "value": {"bedKind": "alu"}}, path)
+check("Druckbett gespeichert", r["device"] == {"bedKind": "alu"} and prefs.api_get(path)["device"]["bedKind"] == "alu", r)
+check("Standardwerte bleiben beim Bett-Speichern", "kobra_s1|asa" in prefs.api_get(path)["ovDefaults"])
+fails("Druckbett: unbekannter Wert", lambda: prefs.api_post({"key": "device", "value": {"bedKind": "glas"}}, path), "Ungültige Geräte-Einstellung")
+fails("Gerät: unbekanntes Feld", lambda: prefs.api_post({"key": "device", "value": {"rm": "alu"}}, path), "Ungültige Geräte-Einstellung")
 print("%d/%d bestanden" % (passed, passed + failed))
 sys.exit(1 if failed else 0)

@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen am Druck-Konfigurator. Versionen folgen [SemVer](https://semver.org/lang/de/): Hauptversion bei grundlegenden Änderungen, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 
+## [10.61.0] – 2026-11-28
+
+### Geändert
+- **Druckbett gilt in jedem Browser.** Die Wahl **Werksbett** oder **Alu-Bett 8 mm** lag bisher nur im Speicher des Browsers. In Home Assistant, auf dem iPhone oder nach dem Leeren des Browsers stand deshalb wieder das Werksbett da. Jetzt speichert der Server sie wie die eigenen Standardwerte (`/api/prefs`, Schlüssel `device`), und jede Seite holt sie beim Start. Wer bisher schon das Alu-Bett gewählt hatte, lädt die Wahl beim ersten Öffnen einmal hoch. Die Sicherung enthält sie mit.
+- Tests: Einstellungen (Bett speichern, falsche Werte abgelehnt), Sicherung, Bedientest (Hochladen und Übernehmen vom Server).
+
 ## [10.60.0] – 2026-11-12
 
 ### Behoben

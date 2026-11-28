@@ -1154,4 +1154,5 @@ I18N.add({
  "Kurze Schichten": "Short layers",
  "langsamer unter {s} s je Schicht": "slower below {s} s per layer",
  "mindestens {v} mm/s": "at least {v} mm/s",
+ "Druckbett nicht auf dem Server gespeichert: {msg}": "Print bed not saved on the server: {msg}",
 });

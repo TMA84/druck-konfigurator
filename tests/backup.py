@@ -99,7 +99,7 @@ check("Export als Datei", 'filename="druckwerkstatt-sicherung-' in (h.get("Conte
 bk = json.loads(raw)
 check("Format/Version", bk.get("format") == backup.FORMAT and bk.get("version") == 1)
 check("Spulen und Historie drin", len(bk["server"]["spools"]["spools"]) == 2 and len(bk["server"]["spools"]["history"]) == 1)
-check("Standardwerte drin", bk["server"]["prefs"] == {"ovDefaults": {"kobra_s1|abs": {"bed": 105, "fan": 5}}})
+check("Standardwerte drin", bk["server"]["prefs"] == {"ovDefaults": {"kobra_s1|abs": {"bed": 105, "fan": 5}}, "device": {}})
 check("keine Druckeradresse, kein Zähler", "host" not in bk["server"]["spools"] and "track" not in bk["server"]["spools"])
 check("keine Warteschlange/kein Plan", set(bk["server"]) == {"spools", "prefs"})
 check("kein MQTT-Passwort", b"geheim-mqtt-123" not in raw)
@@ -118,7 +118,7 @@ check("replace: Spulen übernommen", [s["id"] for s in s2["spools"]] == ["aaa111
 check("replace: Historie übernommen", len(s2["history"]) == 1 and s2["history"][0]["used"] == {"aaa111": 12.5})
 check("replace: Einstellungen übernommen", s2["flush"] == 2.0 and s2["low_g"] == 150 and s2["price_default"] == 30.0)
 check("replace: Adresse/Zähler des Ziels bleiben", s2["host"] == "10.0.0.9" and s2["track"] == {"t": 1})
-check("replace: Standardwerte übernommen", prefs.api_get(pr2) == {"ovDefaults": {"kobra_s1|abs": {"bed": 105, "fan": 5}}})
+check("replace: Standardwerte übernommen", prefs.api_get(pr2) == {"ovDefaults": {"kobra_s1|abs": {"bed": 105, "fan": 5}}, "device": {}})
 check("replace: Zusammenfassung", res["spools"]["total"] == 2 and res["prefs"]["entries"] == 1, res)
 check("keine .tmp-Reste", not [f for f in os.listdir(other) if f.endswith(".tmp")], os.listdir(other))
 

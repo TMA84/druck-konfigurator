@@ -1,16 +1,19 @@
 """Einstellungen, die für alle Browser gelten sollen (Mac, iPhone, Home Assistant): eigene Standardwerte je Drucker und
-Filament („Als Standard merken“, js/overrides-ui.js). Bisher lagen sie nur im Browser.
+Filament („Als Standard merken“, js/overrides-ui.js) und Geräte-Einstellungen wie das Druckbett (js/panel.js).
+Bisher lagen sie nur im Browser.
 
-Stand: $DATA_DIR/prefs.json (bzw. $PREFS_FILE): {"ovDefaults": {"kobra_s1|abs": {"bed": 105, "fan": 5, …}, …}}
-GET  /api/prefs                        → {ovDefaults}
-POST /api/prefs {key: "ovDefaults", value: {…}}  → ersetzt den Eintrag (geprüft: Schlüssel, Zahlen/kurze Texte, Größe)
+Stand: $DATA_DIR/prefs.json (bzw. $PREFS_FILE): {"ovDefaults": {"kobra_s1|abs": {"bed": 105, "fan": 5, …}, …},
+                                                "device": {"bedKind": "alu"}}
+GET  /api/prefs                        → {ovDefaults, device}
+POST /api/prefs {key: "ovDefaults"|"device", value: {…}}  → ersetzt den Eintrag (geprüft)
 """
 import json
 import os
 import re
 import threading
 
-KEYS = ("ovDefaults",)
+KEYS = ("ovDefaults", "device")
+DEVICE = {"bedKind": ("stock", "alu")}   # Feld → erlaubte Werte
 MAX_ENTRIES = 200          # Drucker × Filamente
 MAX_FIELDS = 120         # alle Felder des Dialogs (berechnete und weitere Orca-Einstellungen)
 _KEY_RE = re.compile(r"^[\w.\-]{1,40}\|[\w.\-+ ]{1,60}$")
@@ -67,6 +70,22 @@ def clean_defaults(v):
     return out
 
 
+def clean_device(v):
+    """{"bedKind": "stock"|"alu"} – unbekannte Felder oder Werte sind ein Fehler."""
+    if not isinstance(v, dict):
+        raise PrefsError("Ungültige Geräte-Einstellungen")
+    out = {}
+    for k, val in v.items():
+        if k not in DEVICE or val not in DEVICE[k]:
+            raise PrefsError("Ungültige Geräte-Einstellung: %s" % str(k)[:30])
+        out[k] = val
+    return out
+
+
+def clean(key, v):
+    return clean_device(v) if key == "device" else clean_defaults(v)
+
+
 def api_get(path=None):
     with _lock:
         d = load(path)
@@ -77,7 +96,7 @@ def api_post(req, path=None):
     key = req.get("key")
     if key not in KEYS:
         raise PrefsError("Unbekannte Einstellung")
-    value = clean_defaults(req.get("value") or {})
+    value = clean(key, req.get("value") or {})
     with _lock:
         d = load(path)
         d[key] = value

@@ -342,13 +342,25 @@ async function prefsPush() {
   try { await lanApi('api/prefs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'ovDefaults', value: store.settings.ovDefaults || {} }) }); }
   catch (e) { toast(t('Standardwerte nicht auf dem Server gespeichert: {msg}', { msg: t(e.message) })); }
 }
+// Geräte-Einstellungen (Druckbett, js/panel.js) – wie die Standardwerte für alle Browser auf dem Server
+async function devicePush() {
+  if (!prefsOnServer) return;
+  try { await lanApi('api/prefs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'device', value: { bedKind: store.settings.bedKind === 'alu' ? 'alu' : 'stock' } }) }); }
+  catch (e) { toast(t('Druckbett nicht auf dem Server gespeichert: {msg}', { msg: t(e.message) })); }
+}
 async function prefsPull() {
   let srv;
   try { srv = await lanApi('api/prefs'); } catch (e) { return; }
   prefsOnServer = true;
   const remote = srv.ovDefaults || {}, local = store.settings.ovDefaults || {};
+  let changed = false;
   if (Object.keys(remote).length) {
-    if (JSON.stringify(remote) !== JSON.stringify(local)) { store.settings.ovDefaults = remote; persist(); if (typeof update === 'function') update(); }
+    if (JSON.stringify(remote) !== JSON.stringify(local)) { store.settings.ovDefaults = remote; changed = true; }
   } else if (Object.keys(local).length) prefsPush();   // bisher nur im Browser – einmal hochladen
+  const bed = (srv.device || {}).bedKind;
+  if (bed) {
+    if (bed !== (store.settings.bedKind || 'stock')) { store.settings.bedKind = bed; changed = true; if ($('bedKind')) $('bedKind').value = bed; }
+  } else if (store.settings.bedKind === 'alu') devicePush();   // bisher nur in diesem Browser gewählt – einmal hochladen
+  if (changed) { persist(); if (typeof update === 'function') update(); }
 }
 window.addEventListener('load', prefsPull);
