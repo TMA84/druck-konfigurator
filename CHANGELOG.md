@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen am Druck-Konfigurator. Versionen folgen [SemVer](https://semver.org/lang/de/): Hauptversion bei grundlegenden Änderungen, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 
+## [10.61.1] – 2026-11-29
+
+### Behoben
+- **Druck am Drucker wiederholen: Filamentauswahl wurde nicht angenommen.** Startet man eine Datei aus der Dateiliste des Druckers, baut die Firmware die Filament-Zuordnung aus der Kopfzeile `; paint_info = …`. Anycubic Slicer Next schreibt sie, OrcaSlicer nicht. Das Tool setzt sie jetzt beim Senden ein, mit Typ, Farbe und Nummer jedes benutzten Filaments. Gilt für Dateien, die ab dieser Version gesendet werden; ältere Dateien auf dem Drucker bitte einmal neu aus dem Tool senden. Beim Start aus dem Tool ändert sich nichts.
+- Tests: Filamentangaben (nur benutzte Filamente, Platz im Kopfblock, nicht doppelt, zusammen mit dem Vorschaubild).
+
 ## [10.61.0] – 2026-11-28
 
 ### Geändert

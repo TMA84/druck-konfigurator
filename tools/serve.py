@@ -1020,13 +1020,19 @@ def scheduled_cancel(plan):
 
 
 def with_thumbnail(job, plate, gcode):
-    """Vorschaubild in den G-Code, wenn Orca keins geschrieben hat (tools/gcode_thumbnail.py) – Fehler nie weiterreichen."""
+    """Vorschaubild und Filamentangaben fürs Display in den G-Code, wenn Orca sie nicht geschrieben hat
+    (tools/gcode_thumbnail.py) – Fehler nie weiterreichen."""
     try:
         prev = slicer.job_file(job, plate, "preview")
         if prev and gcode_thumbnail.add_thumbnails(gcode, prev):
             print("Vorschaubild in Platte %s eingesetzt" % plate, flush=True)
     except Exception as e:   # ohne Bild drucken ist besser als gar nicht
         print("Vorschaubild nicht eingesetzt: " + (str(e) or type(e).__name__), flush=True)
+    try:   # Filamentangaben für „Erneut drucken“ am Display (tools/gcode_thumbnail.py add_paint_info)
+        if gcode_thumbnail.add_paint_info(gcode):
+            print("Filamentangaben (paint_info) in Platte %s eingesetzt" % plate, flush=True)
+    except Exception as e:
+        print("Filamentangaben nicht eingesetzt: " + (str(e) or type(e).__name__), flush=True)
 
 
 def remember_print(filename, job, plate, gcode_path=None, preview_path=None, slots=None):

@@ -119,5 +119,24 @@ check("Orca hat selbst ein Bild: nichts", gt.add_thumbnails(gfile(head + "; thum
 check("Profil ohne Vorschaubild: nichts", gt.add_thumbnails(gfile(head + body), prev) is False)
 check("durchsichtiger Hintergrund", png[25] == 6, png[25])
 
+# Filamentangaben fürs Display („Erneut drucken“ am Drucker): paint_info wie Anycubic Slicer Next
+import json  # noqa: E402
+foot2 = "\n; thumbnails = 230x110/PNG\n; filament used [g] = 0.00, 12.07, 3.50, 0.00\n; filament_type = ABS;PETG;PLA;PLA\n; filament_colour = #212721;#FF4D00;#009639;#EFF0F1\n"
+g2 = gfile(head + body + foot2)
+check("paint_info eingesetzt", gt.add_paint_info(g2) is True)
+t2 = open(g2).read()
+m = re.search(r"^; paint_info = (.*)$", t2, re.M)
+info = json.loads(m.group(1)) if m else None
+check("nur benutzte Filamente, Typ, Farbe, Nummer", info == [{"material_type": "PETG", "paint_color": [255, 77, 0], "paint_index": 1},
+                                                          {"material_type": "PLA", "paint_color": [0, 150, 57], "paint_index": 2}], info)
+check("im Kopfblock, Rest unverändert", t2.index("; paint_info") < t2.index("; HEADER_BLOCK_END") and t2.replace(m.group(0) + "\n", "") == head + body + foot2)
+check("zweites Mal: nichts", gt.add_paint_info(g2) is False and open(g2).read() == t2)
+check("ohne Mengen: aus „; filament: 2“", gt.paint_info("; filament_type = PLA;ABS\n; filament_colour = #FFFFFF;#000000\n", "; filament: 2\n") == [{"material_type": "ABS", "paint_color": [0, 0, 0], "paint_index": 1}])
+check("ohne Kopfblock: nichts", gt.add_paint_info(gfile(body + foot2)) is False)
+g3 = gfile(head + body + foot2)
+gt.add_paint_info(g3); gt.add_thumbnails(g3, prev)
+t3 = open(g3).read()
+check("mit Vorschaubild zusammen", t3.index("; paint_info") < t3.index("; HEADER_BLOCK_END") < t3.index("; THUMBNAIL_BLOCK_START"))
+
 print("%d/%d bestanden" % (passed, passed + failed))
 sys.exit(1 if failed else 0)
