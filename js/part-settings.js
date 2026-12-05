@@ -131,12 +131,22 @@ $('partSlot').addEventListener('change', () => {
   setPartSlot(p, v === '' ? null : +v);     // stellt auch das Filament passend zum Slot um (js/slot-picker.js)
 });
 
+/* Stützen laut 3MF des Designers: true/false, null ohne Angabe (kein Designer-Projekt). Objekt-Einstellung vor der des
+   Projekts. 2026-12-05: „Cube Tetris“ (Würfel auf der Ecke, eigene Stützkonstruktion, Teile 2 mm auseinander) – das
+   Werkzeug schaltete nach seiner Überhang-Prüfung Baumstützen ein, die in die Nachbarteile wuchsen; Orca brach mit
+   Code 155 ab (Druckpfade kollidieren). Der Designer hatte Stützen aus. */
+function designerSupport(p) {
+  if (!project || !project.threemf) return null;
+  const v = p && p.dSupport != null ? p.dSupport : (project.threemf.settings || {}).enable_support;
+  return v == null ? null : String(v) === '1';
+}
+
 // Je Teil ein eigenes Ergebnis; Drucker, Düse und Überhangwinkel gelten für alle
 function partJobs() {
-  const base = currentInput(), ctx = { getMat, settings: store.settings };
+  const base = currentInput(), ctx0 = { getMat, settings: store.settings };
   // Plattenzuordnung nur, wenn sie jemand festgelegt hat (sonst verteilt build3mfFiles automatisch)
   const plateOf = p => project.platesFixed && !project.threemf ? p.plate : undefined;
-  return project.parts.map(p => ({ geom: p.geom, plate: plateOf(p), slot: p.slot ?? null, bodies: p.bodies, part: p, holes: p.holeGeom === p.geom ? p.holes || [] : [], r: compute({ ...base, ...(p.input || {}), overrides: p.overrides || null }, p.geom, ctx) }));
+  return project.parts.map(p => ({ geom: p.geom, plate: plateOf(p), slot: p.slot ?? null, bodies: p.bodies, part: p, holes: p.holeGeom === p.geom ? p.holes || [] : [], r: compute({ ...base, ...(p.input || {}), overrides: p.overrides || null }, p.geom, { ...ctx0, designerSupport: designerSupport(p) }) }));
 }
 
 /* Globale Werte = erstes Teil ohne eigenen Slot (dessen Slot wählt der Dialog); haben alle Teile einen

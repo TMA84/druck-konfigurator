@@ -105,10 +105,20 @@ def parse_gcode_tail(text):
 NOISE = re.compile(r"Not precalculated Placeable areas|run found error|^\s*$")
 
 
-def _failure_reason(result, log):
+# Rückgabewerte der Orca-CLI ohne Klartext in der Ausgabe (BambuStudio/Orca CLI_*-Codes, als Byte: 256 − n)
+EXIT_REASONS = {
+    # 2026-12-05 „Cube Tetris“: Baumstützen wuchsen in ein 2 mm entferntes Nachbarteil
+    155: "Druckpfade auf der Platte kollidieren (meist Stützen oder Brim zwischen eng stehenden Teilen) – Stützen "
+         "ausschalten oder die Teile weiter auseinanderstellen",
+}
+
+
+def _failure_reason(result, log, code=None):
     """Die aussagekräftigen Fehlerzeilen aus Orcas Ausgabe (die letzte Zeile ist nur „run found error, exit“)."""
     if result.get("error_string") and result.get("error_string") != "Success.":
         return str(result["error_string"])
+    if code in EXIT_REASONS:
+        return EXIT_REASONS[code]
     lines = [ln.strip() for ln in log.splitlines() if re.search(r"error|fail|invalid|cannot|could not|not support|incompatible", ln, re.I) and not NOISE.search(ln)]
     return " · ".join(dict.fromkeys(lines[-3:])) or "unbekannter Fehler (siehe Orca-Protokoll)"
 
@@ -382,7 +392,7 @@ def _slice(orca, upload, plates, count, reuse, partial=False):
         if (todo is None and not made) or missing:
             log = ((proc.stdout or "") + "\n" + (proc.stderr or "")) if proc else ""
             _keep_failure(src, log)
-            msg = _failure_reason(result, log)
+            msg = _failure_reason(result, log, proc.returncode if proc else None)
             if "temperatures are incompatible" in msg:
                 msg = ("Die Filamente brauchen zu unterschiedliche Düsentemperaturen (z. B. PLA zusammen mit ASA/ABS) – "
                        "Orca slict so nicht. Für mehrfarbige Teile Filamente derselben Art in die Slots legen.")

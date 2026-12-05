@@ -232,6 +232,10 @@ function compute(I,geom,ctx){
       :t('Deutliche Überhänge erkannt (ca. {area} mm², {pct} % der Oberfläche). Baumstützen ab Druckbett.',{area:de(a.flagged,0),pct:de(a.ratio*100,1)})}
   }
 
+  /* Designer-3MF ohne Stützen (js/part-settings.js designerSupport): seine Entscheidung gilt – oft hat das Modell eine
+     eigene Stützkonstruktion oder steht absichtlich so; Baumstützen wuchsen sonst in eng stehende Nachbarteile (Orca 155) */
+  if(supOn&&ctx.designerSupport===false){supOn=false;sup='Aus – wie vom Designer';
+    supNeed=t('Der Designer hat dieses Modell ohne Stützen angelegt. Eigene Stützen nur, wenn die Vorschau frei hängende Bahnen zeigt – dann unter „Stützen“ einschalten.')}
   sugg.support=supOn?'on':'off';
   if(has('support')){supOn=ov.support==='on';sup=supOn?'Ja – Baumstützen (angepasst)':'Aus (angepasst)'}
   // Stützen-Typ „Normal“ (weitere Orca-Einstellungen): Beschriftung passend

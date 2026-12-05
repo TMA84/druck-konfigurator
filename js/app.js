@@ -103,6 +103,8 @@ function partsFromImport(imp){
       paintCodes:p.paintCodes||null,paintSrc:p.paintSrc||null,
       // gemalte Stützen und Naht des Designers (Index → Code)
       supCodes:p.supCodes||null,seamCodes:p.seamCodes||null,
+      // Stützen des Designers (Objekt-Einstellung der 3MF, '0'/'1') – js/part-settings.js designerSupport
+      dSupport:p.dSupport??null,
       // sehr kleine STL: vielleicht in Zoll (js/import.js) – Knopf „In Zoll umrechnen“ unter dem Modell
       inchHint:!!p.inchHint}));
     parts.forEach((q,i)=>{if(q.bodies)q.bodies.forEach((b,j)=>{const e=imp.parts[i].bodies[j].extruder;b.dSlot=e?e-1:q.dSlot})});

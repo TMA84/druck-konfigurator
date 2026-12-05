@@ -2,6 +2,13 @@
 
 Alle nennenswerten Änderungen am Druck-Konfigurator. Versionen folgen [SemVer](https://semver.org/lang/de/): Hauptversion bei grundlegenden Änderungen, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 
+## [10.61.2] – 2026-12-05
+
+### Behoben
+- **3MF des Designers ließ sich nicht slicen („unbekannter Fehler“).** Beispiel „Cube Tetris“: Die Überhang-Prüfung des Tools schaltete Baumstützen ein, obwohl der Designer sie aus hatte. Das Modell hat eine eigene Stützkonstruktion, und die Teile stehen 2 mm auseinander. Die Stützen wuchsen in die Nachbarteile, und Orca brach mit Code 155 ab (Druckpfade kollidieren). Jetzt gilt die Stützen-Einstellung des Designers (Projekt oder Objekt) als Vorschlag. Im Datenblatt steht dann „Aus – wie vom Designer“, und in der Werte-Tafel lassen sich die Stützen weiterhin einschalten.
+- Bricht Orca mit Code 155 ab, nennt die Meldung jetzt den Grund statt „unbekannter Fehler“.
+- Tests: Bedientest (Designer-Stützen, eigene Wahl gewinnt), Slicer (Fehlercode).
+
 ## [10.61.1] – 2026-11-29
 
 ### Behoben

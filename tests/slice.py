@@ -27,6 +27,10 @@ check("Dauer 55m 4s", slicer.parse_duration("55m 4s") == 3304)
 tail = "; filament used [mm] = 2641.32, 0.00, 1776.13, 0.00\n; filament used [g] = 7.88, 0.00, 5.30, 0.00\n; total filament used [g] = 13.18\n; total filament change = 1\n; estimated printing time (normal mode) = 55m 4s\n"
 p = slicer.parse_gcode_tail(tail)
 check("Statistik gelesen", p["grams"] == [7.88, 0.0, 5.3, 0.0] and p["total_g"] == 13.18 and p["changes"] == 1 and p["time_s"] == 3304, p)
+# Orca-Rückgabewert ohne Klartext (155 = Druckpfade kollidieren, 2026-12-05)
+check("Code 155 erklärt", "kollidieren" in slicer._failure_reason({}, "run found error, exit", 155))
+check("unbekannter Code", "unbekannter Fehler" in slicer._failure_reason({}, "run found error, exit", 1))
+check("error_string vor Code", slicer._failure_reason({"error_string": "X"}, "", 155) == "X")
 for bad in (b"", b"kein zip", b"PK" + b"x" * 10):
     try:
         slicer.slice_3mf(bad)

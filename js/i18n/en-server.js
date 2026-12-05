@@ -58,6 +58,7 @@ I18N.add({
 
   // tools/slicer.py – SliceError
   'unbekannter Fehler (siehe Orca-Protokoll)': 'unknown error (see the Orca log)',
+  'Druckpfade auf der Platte kollidieren (meist Stützen oder Brim zwischen eng stehenden Teilen) – Stützen ausschalten oder die Teile weiter auseinanderstellen': 'Toolpaths on the plate collide (usually supports or brim between closely spaced parts) – turn supports off or move the parts further apart',
   'Keine gültige 3MF-Datei (höchstens 200 MB)': 'Not a valid 3MF file (200 MB max)',
   'OrcaSlicer ist auf dem Server nicht installiert (im Container enthalten; lokal ORCA_PATH setzen)': "OrcaSlicer isn't installed on the server (included in the container; locally, set ORCA_PATH)",
   'Die Filamente brauchen zu unterschiedliche Düsentemperaturen (z. B. PLA zusammen mit ASA/ABS) – Orca slict so nicht. Für mehrfarbige Teile Filamente derselben Art in die Slots legen.': "The filaments need nozzle temperatures that are too different (e.g. PLA together with ASA/ABS) – Orca won't slice that. For multicolor parts, load filaments of the same kind into the slots.",

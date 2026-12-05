@@ -355,6 +355,16 @@ async function runSmoke(opts={}){
         ok($('wbAceAct').classList.contains('hidden'),'Werkstatt: ohne ACE-Tätigkeit keine Zeile');
       }catch(e){ok(false,'Werkstatt mit zwei ACE: '+e.message)}
       finally{wb.st=saved;wb.box=0;if(saved)wbRender()} }
+    /* Designer-3MF ohne Stützen: Vorschlag aus (2026-12-05 Cube Tetris – Baumstützen kollidierten, Orca 155); eigene Wahl gewinnt */
+    { try{ const I={...currentInput(),object:'overhang',support:'auto',overrides:null},c0={getMat,settings:store.settings};
+        ok(compute(I,null,c0).supOn===true,'Stützen ohne Designer-Angabe: an (Überhang-Objekt)');
+        const r1=compute(I,null,{...c0,designerSupport:false});
+        ok(r1.supOn===false&&r1.sup==='Aus – wie vom Designer','Designer ohne Stützen: aus ('+r1.sup+')');
+        ok(compute({...I,overrides:{support:'on'}},null,{...c0,designerSupport:false}).supOn===true,'Designer ohne Stützen, selbst eingeschaltet: an');
+        const keep=project;project={threemf:{settings:{enable_support:'0'}},parts:[]};
+        ok(designerSupport({dSupport:'1'})===true&&designerSupport({})===false&&designerSupport(null)===false,'designerSupport: Objekt vor Projekt');
+        project=null;ok(designerSupport({dSupport:'0'})===null,'designerSupport: ohne 3MF keine Angabe');project=keep;
+      }catch(e){ok(false,'Designer-Stützen: '+e.message)} }
     /* Lüfter-Schwellen aus dem Orca-Profil: ABS-Slot bekommt die ABS-Werte (nicht die der PLA-Vorlage), Datenblatt zeigt sie */
     { try{ const c=orcaCooling('kobra_s1','0.4','abs');
         ok(c&&c.fullLayer===100&&c.coolTime===30&&c.overhangSpeed===80&&c.overhangThr==='25%'&&c.slowTime===3,'Orca-Kühlung ABS (Kobra S1): '+JSON.stringify(c));

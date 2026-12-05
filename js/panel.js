@@ -103,7 +103,8 @@ function specCell(x,key){
 $('hintsFold').addEventListener('toggle',e=>{if(e.isTrusted)$('hintsFold').dataset.touched='1'});
 function update(){
   if(typeof savePartFromForm==='function')savePartFromForm();
-  const r=compute(currentInput(),geom,{getMat,settings:store.settings});lastOrdered=r.ordered;
+  const r=compute(currentInput(),geom,{getMat,settings:store.settings,
+    designerSupport:typeof designerSupport==='function'&&typeof project!=='undefined'&&project?designerSupport(project.parts[project.selected]):null});lastOrdered=r.ordered;
   $('bedKindRow').classList.toggle('hidden',!r.fans2);
   $('mainTitle').textContent=t('{printer} – Druckwerkstatt',{printer:r.printer.label});
   document.title=t('{printer} – Druckwerkstatt',{printer:r.printer.label});

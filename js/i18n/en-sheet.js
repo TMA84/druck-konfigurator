@@ -255,6 +255,8 @@ I18N.add({
  'Hinten': 'Back',
  'Gyroid oder Kubisch': 'Gyroid or cubic',
  'Nicht nötig': 'Not needed',
+ 'Aus – wie vom Designer': 'Off – as set by the designer',
+ 'Der Designer hat dieses Modell ohne Stützen angelegt. Eigene Stützen nur, wenn die Vorschau frei hängende Bahnen zeigt – dann unter „Stützen“ einschalten.': 'The designer set this model up without supports. Add your own only if the preview shows hanging paths – then switch them on under “Supports”.',
  'Typ': 'Type',
  'Ja – Baumstützen (angepasst)': 'Yes – tree supports (adjusted)',
  'Aus (angepasst)': 'Off (adjusted)',
