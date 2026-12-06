@@ -260,6 +260,7 @@ I18N.add({
  'Typ': 'Type',
  'Ja – Baumstützen (angepasst)': 'Yes – tree supports (adjusted)',
  'Aus (angepasst)': 'Off (adjusted)',
+ 'Ja – Baumstützen (vom Designer)': 'Yes – tree supports (from the designer)',
  'Ja – Baumstützen': 'Yes – tree supports',
  'Meist nicht nötig – Vorschau prüfen': 'Usually not needed – check the preview',
  'Nur bei zwingender Geometrie': 'Only if the geometry requires it',

@@ -112,7 +112,7 @@ function ovLimitOf(f) {
 const ovCapped = {};
 function ovRenderPanel() {
   const p = ovPart(), r = lastResult; if (!p || !r) { $('ovRows').innerHTML = ''; $('ovTabs').innerHTML = ''; return; }
-  const sugg = { ...(r.suggested || {}) }, own = p.overrides || {}, def = r.ovDefaults || {}, xs = ovExtraSugg(r);
+  const sugg = { ...(r.suggested || {}) }, own = p.overrides || {}, def = { ...(r.ovDefaults || {}), ...(r.designer || {}) }, des = r.designer || {}, xs = ovExtraSugg(r);
   for (const f of ovFields()) if (f[0].startsWith('x:') && xs[f[0]] !== undefined) { const v = xs[f[0]]; sugg[f[0]] = /^-?\d+(\.\d+)?$/.test(String(v)) && !f[7] ? +v : String(v); }
   const ro = ovReadonlyRows(r), roHtml = th => (ro[th] || []).map(x => '<div class="ov-row ov-ro" data-theme="' + esc(th) + '"><span>' + esc(t(x[0])) + '</span><span class="ov-ro-v">' + esc(x[1]) +
     (x[2] ? '<small class="muted">' + esc(x[2]) + '</small>' : '') + '</span><span class="ov-sugg"></span><span></span></div>').join('');
@@ -131,7 +131,7 @@ function ovRenderPanel() {
     const rowName = typeof ROW_OV !== 'undefined' ? Object.keys(ROW_OV).find(l => ROW_OV[l] === k) : null, hp = rowName && typeof helpFor === 'function' ? helpFor(rowName, r.m.kind) : '';
     html += '<div class="ov-row' + (cur !== undefined ? ' set' : '') + '" data-theme="' + esc(grp) + '"><span>' + esc(label) + (hp ? '<span class="help" title="' + esc(hp) + '">?</span>' : '') + (scTxt ? '<small class="ov-scope muted">' + esc(scTxt) + '</small>' : '') + '</span>' +
       '<span class="ov-in">' + input + '</span>' +
-      '<span class="ov-sugg">' + (def[k] !== undefined ? t('Standard {v}', { v: esc(ovFmt(f, def[k])) }) + ' <small class="muted">' + t('Werk {v}', { v: esc(sugg[k] !== undefined ? ovFmt(f, sugg[k]) : '–') }) + '</small>'
+      '<span class="ov-sugg">' + (def[k] !== undefined ? t(des[k] !== undefined ? 'Designer {v}' : 'Standard {v}', { v: esc(ovFmt(f, def[k])) }) + ' <small class="muted">' + t('Werk {v}', { v: esc(sugg[k] !== undefined ? ovFmt(f, sugg[k]) : '–') }) + '</small>'
         : esc(sugg[k] !== undefined ? ovFmt(f, sugg[k]) : '–')) +
         (lm && cur !== undefined && ovCapped[k] === cur ? '<small class="ov-cap">' + t('Höchstwert laut Hersteller: {v} {unit} – darauf zurückgesetzt', { v: de(lm, 0), unit }) + '</small>' : '') + '</span>' +
       '<button type="button" class="ov-x" data-ov-x="' + k + '" title="' + t('Vorschlag verwenden') + '"' + (cur === undefined ? ' hidden' : '') + '>×</button></div>';
@@ -148,7 +148,7 @@ function ovRenderPanel() {
   { const pl = partPlates(), n = Math.max(1, ...pl), o = $('ovWhere').querySelector('option[value="plate"]');
     o.textContent = n > 1 ? t('alle Teile auf Platte {n}', { n: pl[project.selected] }) : t('alle Teile auf der Platte');
     $('ovWhere').value = valScope(); }
-  const nDef = Object.keys(def).length;
+  const nDef = Object.keys(r.ovDefaults || {}).length;
   $('ovDefSave').textContent = t('Als Standard für {mat} merken', { mat: r.m.name });
   $('ovDefReset').classList.toggle('hidden', !nDef);
   $('ovDefInfo').textContent = nDef ? t('{n} eigene Standardwerte für {mat} auf diesem Drucker aktiv.', { n: nDef, mat: r.m.name }) : '';
@@ -156,7 +156,7 @@ function ovRenderPanel() {
 // nach jedem update(): neu zeichnen, wenn sich etwas Relevantes geändert hat; Fokus und Reiter bleiben
 function ovPanelSync() {
   const p = ovPart(), r = lastResult;
-  const key = p && r ? JSON.stringify([project.selected, project.parts.length, r.m.id, r.printer.id === 'orca' && r.printer.orca ? r.printer.orca.name : r.printer.id, r.dSel, p.overrides, r.ovDefaults, r.suggested, r.limits && [r.limits.speed, r.limits.accel], JSON.stringify(ovCapped), I18N.lang]) : '';
+  const key = p && r ? JSON.stringify([project.selected, project.parts.length, r.m.id, r.printer.id === 'orca' && r.printer.orca ? r.printer.orca.name : r.printer.id, r.dSel, p.overrides, r.ovDefaults, r.designer, r.suggested, r.limits && [r.limits.speed, r.limits.accel], JSON.stringify(ovCapped), I18N.lang]) : '';
   $('ovPanel').classList.toggle('hidden', !p);
   if (key === ovPanelKey) return;
   ovPanelKey = key;

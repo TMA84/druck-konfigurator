@@ -127,7 +127,10 @@ function compute(I,geom,ctx){
   /* Eigene Standardwerte je Drucker und Filament (store.settings.ovDefaults["kobra_s1|abs"], „Als Standard merken“):
      wirken wie Anpassungen, Werte für diesen Auftrag haben Vorrang; sugg bleibt der Werkswert (2026-10-04) */
   const defKey=printer.id+'|'+mk,myDef=((ctx.settings||{}).ovDefaults||{})[defKey]||{},ovUser=I.overrides||{};
-  const ov=Object.assign({},myDef,ovUser),sugg={},has=k=>ov[k]!==undefined&&ov[k]!==null&&ov[k]!=='';
+  /* Werte aus der 3MF des Designers (js/designer-values.js, nur bewusst geänderte): vor deinen Standardwerten, hinter
+     deinen Anpassungen für diesen Auftrag (2026-12-06) */
+  const dz=ctx.designer||{};
+  const ov=Object.assign({},myDef,dz,ovUser),sugg={},has=k=>ov[k]!==undefined&&ov[k]!==null&&ov[k]!=='';
   const take=(k,v)=>{sugg[k]=v;return has(k)?ov[k]:v};
   /* Kobra S1 (geschlossen, mit Hilfs- und Abluftlüfter): Vorgaben je Filamentart (2026-10-04) – ABS/ASA warm halten
      (Hilfslüfter aus, Abluft fast zu, Bett 100 °C, 10 min vorwärmen, immer Brim), PETG weniger Luft. Das Orca-Profil
@@ -237,7 +240,8 @@ function compute(I,geom,ctx){
   if(supOn&&ctx.designerSupport===false){supOn=false;sup='Aus – wie vom Designer';
     supNeed=t('Der Designer hat dieses Modell ohne Stützen angelegt. Eigene Stützen nur, wenn die Vorschau frei hängende Bahnen zeigt – dann unter „Stützen“ einschalten.')}
   sugg.support=supOn?'on':'off';
-  if(has('support')){supOn=ov.support==='on';sup=supOn?'Ja – Baumstützen (angepasst)':'Aus (angepasst)'}
+  if(has('support')){supOn=ov.support==='on';const fromD=ovUser.support==null&&dz.support!==undefined;
+    sup=supOn?(fromD?'Ja – Baumstützen (vom Designer)':'Ja – Baumstützen (angepasst)'):(fromD?'Aus – wie vom Designer':'Aus (angepasst)')}
   // Stützen-Typ „Normal“ (weitere Orca-Einstellungen): Beschriftung passend
   if(supOn&&String(ov['x:support_type']||'').startsWith('normal'))sup=sup.replace('Baumstützen','normale Stützen');
   // „Nur kritische Bereiche“ (Orca: Stützen nur für Spitzen und Auskragungen, normale Überhänge nicht) –
@@ -283,8 +287,8 @@ function compute(I,geom,ctx){
   const fmtS=k=>{const v=sugg[k];return k==='layer'?de(v,2)+' mm':k==='nozzle'||k==='bed'?v+' °C':k==='inf'||k==='fan'||k==='fan_aux'||k==='fan_box'?v+' %':/^sp_/.test(k)||k==='retr_speed'?v+' mm/s':k==='accel'?(v>0?v+' mm/s²':t('Werksprofil')):k==='retr_len'||k==='zhop'?de(v,1)+' mm':k==='first_layer'||k==='brim_gap'?de(v,2)+' mm':k==='max_vol'?de(v,1)+' mm³/s':k==='nozzle_first'?v+' °C':k==='flow'?de(v,2):k==='pa'?de(v,3):k==='fan_first'?v+' %':k==='support'||k==='critical'?(v==='on'?t('an'):t('aus')):t(String(v))};
   const userSet=k=>ovUser[k]!==undefined&&ovUser[k]!==null&&ovUser[k]!=='';
   const mark=(keys,row)=>{const c=keys.filter(k=>changed.includes(k));if(!c.length)return row;
-    const own=c.every(k=>!userSet(k));   // nur aus deinen Standardwerten
-    return [row[0],row[1],[t(own?'dein Standard – Werk {v}':'angepasst – Vorschlag {v}',{v:c.map(fmtS).join(' / ')}),row[2]].filter(Boolean).join(' · '),true]};
+    const own=c.every(k=>!userSet(k)),des=own&&c.some(k=>dz[k]!==undefined);   // nur aus deinen Standardwerten bzw. vom Designer
+    return [row[0],row[1],[t(des?'vom Designer – Vorschlag {v}':own?'dein Standard – Werk {v}':'angepasst – Vorschlag {v}',{v:c.map(fmtS).join(' / ')}),row[2]].filter(Boolean).join(' · '),true]};
   const rows=[
     mark(['nozzle'],['Düse',nozzle+' °C',[tOff?t('{d} °C für {mat}',{d:(tOff>0?'+':'−')+Math.abs(tOff),mat:NOZZLE_MATERIALS[mSel].label}):'',wtBoost?t('+{d} °C für dichte Schichten',{d:wtBoost}):''].filter(Boolean).join(' · ')]),mark(['bed'],['Heizbett',m.bed+' °C',bedNote]),
     mark(['layer','first_layer'],['Schichthöhe / erste Schicht',de(layer,2)+' / '+de(firstLayer,2)+' mm']),
@@ -352,7 +356,7 @@ function compute(I,geom,ctx){
     mark(['max_vol'],['Maximale Volumengeschwindigkeit',de(maxVol,1)+' mm³/s']),mark(['flow'],['Durchflussverhältnis',de(m.flow,2)])]
     .concat(m.pa!=null&&m.pa!==''?[mark(['pa'],['Pressure Advance',de(m.pa,3)])]:[]).concat([retrRow,['Filament trocken',dryNeed?t('Ja, unbedingt'):t('Ja'),t(m.dry)]])]);
   {const xo=typeof extraOverrides==='function'?extraOverrides(ov):{};const xk=Object.keys(xo);
-   if(xk.length)ordered.push(['Weitere Orca-Einstellungen',xk.map(k=>[ORCA_EXTRA_BY_KEY[k][1],extraLabel(k,xo[k]),t(userSet('x:'+k)?'angepasst':'dein Standard'),true])])}
+   if(xk.length)ordered.push(['Weitere Orca-Einstellungen',xk.map(k=>[ORCA_EXTRA_BY_KEY[k][1],extraLabel(k,xo[k]),t(userSet('x:'+k)?'angepasst':dz['x:'+k]!==undefined?'vom Designer':'dein Standard'),true])])}
   ordered.push(['Sonstiges',[['Düsendurchmesser',nozLabel],mark(['brim','brim_gap','brim_kind','brim_inner','brim_inner_kind'],['Brim',brimTxt+(brim!=='Nicht nötig'||brimInner?' · '+t('Abstand {g} mm',{g:de(brimGap,2)}):''),brimNoteX||brimNote]),mark(['zhop'],['Z-Hop',de(m.zhop,1)+' mm']),['Erste Schicht beobachten',t('Ja')]]]);
   // Für diesen Auftrag angepasste Werte auch in der Slicer-Reihenfolge markieren (wie in der Übersicht)
   const ORDER_KEYS={'Schichthöhe':['layer'],'Wandlinien':['w'],'Obere Schichten':['t'],'Untere Schichten':['b'],'Fülldichte':['inf'],'Füllmuster':['pattern'],
@@ -396,7 +400,7 @@ function compute(I,geom,ctx){
     // Neu seit v5 (für den 3MF-Export); tests/compare-v4.js blendet diese Felder aus.
     maxVol,firstLayer,nozzleFirst,brimGap,brim,brimKind,brimInner,brimInnerKind,seam,supZ,
     // Anpassungen: Vorschlag je Wert und welche tatsächlich abweichen (Dialog „Werte für diesen Auftrag“)
-    suggested:sugg,changed,ovDefaults:myDef,defKey,
+    suggested:sugg,changed,ovDefaults:myDef,designer:dz,defKey,
     // weitere Orca-Einstellungen (js/orca-extra.js), angepasst oder aus deinem Standard: {orca_key: Wert}
     extraOv,limits:lim,capped};
 }

@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen am Druck-Konfigurator. Versionen folgen [SemVer](https://semver.org/lang/de/): Hauptversion bei grundlegenden Änderungen, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 
+## [10.62.0] – 2026-12-06
+
+### Neu
+- **Druckwerte aus der 3MF des Designers.** Bambu Studio und OrcaSlicer vermerken in der 3MF, welche Werte der Designer bewusst geändert hat (`different_settings_to_system`), dazu seine Objekt-Einstellungen. Diese Werte übernimmt das Tool jetzt, soweit sie zum Modell gehören: Schichthöhe, Wände, Schalen, Fülldichte und -muster, Naht, Stützen (an/aus, Typ, Stil, Abstände, nur kritische Bereiche), Brim, Bügeln und Oberflächenmuster. Drucker- und Filamentwerte wie Temperatur, Tempo, Beschleunigung, Lüfter, Fluss, PA und Rückzug rechnet weiter das Tool für deinen Drucker. Unveränderte Werte des Bambu-Profils werden nicht übernommen. Im Datenblatt steht „vom Designer“. Rangfolge: deine Anpassung, dann der Designer, dann dein Standard, dann der Vorschlag. Beispiel „Box pieces“: 1 Wand und 10 % Füllung wie vom Designer.
+- Tests: Bedientest (welche Werte übernommen werden, Brim-Stufen, Rangfolge, Markierung im Datenblatt).
+
 ## [10.61.2] – 2026-12-05
 
 ### Behoben

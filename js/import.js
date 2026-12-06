@@ -218,7 +218,10 @@ function parseModelSettings(text) {
   for (const m of text.matchAll(blockRe('object'))) {
     const head = m[2].split('<part')[0], parts = new Map();
     for (const p of m[2].matchAll(blockRe('part'))) { const pa = attrsOf(p[1] || ''); parts.set(pa.id, { subtype: pa.subtype || 'normal_part', extruder: meta(p[2], 'extruder'), name: meta(p[2], 'name') }); }
-    objects.set(attrsOf(m[1] || '').id, { name: meta(head, 'name'), extruder: meta(head, 'extruder'), support: meta(head, 'enable_support'), parts });
+    // Objekt-Einstellungen des Designers (alle Metadaten außer Name/Slot) – js/designer-values.js nimmt, was passt
+    const own = {};
+    for (const x of head.matchAll(/<metadata key="([a-z_0-9]+)" value="([^"]*)"/g)) if (x[1] !== 'name' && x[1] !== 'extruder') own[x[1]] = x[2];
+    objects.set(attrsOf(m[1] || '').id, { name: meta(head, 'name'), extruder: meta(head, 'extruder'), support: meta(head, 'enable_support'), settings: own, parts });
   }
   for (const m of text.matchAll(/<plate>([\s\S]*?)<\/plate>/g)) {
     // Instanzen einzeln: dasselbe Objekt kann mehrfach auf verschiedenen Platten stehen
@@ -321,6 +324,7 @@ function parse3MF(fileName, zip, zipLib) {
       ...(modVols.length ? { modVols } : {}),
       // Stützen des Designers für dieses Objekt (Objekt-Einstellung in model_settings; sonst gilt die des Projekts)
       ...(ms && ms.support != null ? { dSupport: ms.support } : {}),
+      ...(ms && Object.keys(ms.settings).length ? { dSettings: ms.settings } : {}),
       // Bemalung: Filament je Dreieck (1-basiert, 0 = Slot des Teils) und die vorkommenden Filamente des Designers
       ...(flags.ps && flags.ps.length === out.length / 9 ? { paintState: Uint8Array.from(flags.ps), paintSlots: [...flags.pstates].filter(s => s > 0).sort((a, b) => a - b) } : {}),
       ...(flags.pc && flags.ps && flags.ps.length === out.length / 9 ? { paintCodes: flags.pc } : {}), ...(flags.src ? { paintSrc: flags.src } : {}),

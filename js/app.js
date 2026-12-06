@@ -104,7 +104,7 @@ function partsFromImport(imp){
       // gemalte Stützen und Naht des Designers (Index → Code)
       supCodes:p.supCodes||null,seamCodes:p.seamCodes||null,
       // Stützen des Designers (Objekt-Einstellung der 3MF, '0'/'1') – js/part-settings.js designerSupport
-      dSupport:p.dSupport??null,
+      dSupport:p.dSupport??null,dSettings:p.dSettings||null,
       // sehr kleine STL: vielleicht in Zoll (js/import.js) – Knopf „In Zoll umrechnen“ unter dem Modell
       inchHint:!!p.inchHint}));
     parts.forEach((q,i)=>{if(q.bodies)q.bodies.forEach((b,j)=>{const e=imp.parts[i].bodies[j].extruder;b.dSlot=e?e-1:q.dSlot})});
@@ -128,7 +128,7 @@ function addParts(imp){
   initPartInputs(add);
   if(tm){
     // einfache Teile: kein Objekt der 3MF, Farben/Bemalung der Quelldatei gelten nicht
-    add.forEach(p=>{Object.assign(p,{extra:true,objectId:null,instance:0,painted:false,paintTris:false,modSlots:[],modVols:[],dSlot:null,paintState:null,paintSlots:[],paintCodes:null,paintSrc:null,supCodes:null,seamCodes:null});(p.bodies||[]).forEach(b=>{b.dSlot=null;b.partId=null})});
+    add.forEach(p=>{Object.assign(p,{extra:true,objectId:null,instance:0,painted:false,paintTris:false,modSlots:[],modVols:[],dSlot:null,paintState:null,paintSlots:[],paintCodes:null,paintSrc:null,supCodes:null,seamCodes:null,dSupport:null,dSettings:null});(p.bodies||[]).forEach(b=>{b.dSlot=null;b.partId=null})});
     if(tm.layout!=='auto'){
       if(tpl)normalizePlates(tpl);   // Plattennummern wie in der Übersicht
       const last=Math.max(1,...project.parts.map(p=>p.plate||1)),next=tm.layout==='plates'?last:last+1;

@@ -146,7 +146,7 @@ function partJobs() {
   const base = currentInput(), ctx0 = { getMat, settings: store.settings };
   // Plattenzuordnung nur, wenn sie jemand festgelegt hat (sonst verteilt build3mfFiles automatisch)
   const plateOf = p => project.platesFixed && !project.threemf ? p.plate : undefined;
-  return project.parts.map(p => ({ geom: p.geom, plate: plateOf(p), slot: p.slot ?? null, bodies: p.bodies, part: p, holes: p.holeGeom === p.geom ? p.holes || [] : [], r: compute({ ...base, ...(p.input || {}), overrides: p.overrides || null }, p.geom, { ...ctx0, designerSupport: designerSupport(p) }) }));
+  return project.parts.map(p => ({ geom: p.geom, plate: plateOf(p), slot: p.slot ?? null, bodies: p.bodies, part: p, holes: p.holeGeom === p.geom ? p.holes || [] : [], r: compute({ ...base, ...(p.input || {}), overrides: p.overrides || null }, p.geom, { ...ctx0, designerSupport: designerSupport(p), designer: typeof designerValues === 'function' ? designerValues(p) : null }) }));
 }
 
 /* Globale Werte = erstes Teil ohne eigenen Slot (dessen Slot wählt der Dialog); haben alle Teile einen

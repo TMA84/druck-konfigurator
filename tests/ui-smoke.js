@@ -365,6 +365,20 @@ async function runSmoke(opts={}){
         ok(designerSupport({dSupport:'1'})===true&&designerSupport({})===false&&designerSupport(null)===false,'designerSupport: Objekt vor Projekt');
         project=null;ok(designerSupport({dSupport:'0'})===null,'designerSupport: ohne 3MF keine Angabe');project=keep;
       }catch(e){ok(false,'Designer-Stützen: '+e.message)} }
+    /* Designer-Werte aus der 3MF (2026-12-06): nur bewusst geänderte, Modellwerte; Rang Anpassung > Designer > Standard */
+    { try{ const keep=project;
+        project={threemf:{settings:{different_settings_to_system:['wall_loops;sparse_infill_density;sparse_infill_pattern;brim_type;nozzle_temperature;outer_wall_speed;support_style;seam_position','',''],
+          wall_loops:'1',sparse_infill_density:'10%',sparse_infill_pattern:'grid',brim_type:'no_brim',brim_width:'5',nozzle_temperature:['230'],outer_wall_speed:'300',support_style:'tree_strong',seam_position:'back',top_shell_layers:'9'}},parts:[]};
+        const d=designerValues({dSettings:{wall_loops:'4',layer_height:'0.12',ironing_type:'top',sparse_infill_pattern:'adaptivecubic'}});
+        ok(d.w===4&&d.inf===10&&d.pattern==='Gitter'&&d.brim==='Nicht nötig'&&d['x:support_style']==='tree_strong'&&d.seam==='Hinten'&&d['x:ironing_type']==='top','Designer-Werte übernommen: '+JSON.stringify(d));
+        ok(d.t===undefined&&d.nozzle===undefined&&d.sp_outer===undefined&&d.layer===undefined,'Designer: nur bewusste Modellwerte (kein Tempo/Temperatur, Schichthöhe nicht aus Objekt)');
+        { const bb=designerValues({dSettings:{brim_type:'outer_only',brim_width:'7'}}); ok(bb.brim==='8 mm'&&bb.brim_kind==='outer','Designer-Brim außen 7 mm → 8 mm: '+JSON.stringify(bb)); }
+        project=null;ok(designerValues({})===null,'ohne 3MF keine Designer-Werte');project=keep;
+        const I={...currentInput(),overrides:null},c0={getMat,settings:store.settings};
+        const r1=compute(I,null,{...c0,designer:{w:7}});
+        ok(r1.w===7&&r1.ordered.flatMap(x=>x[1]).some(x=>x&&/esigner/.test(x[2]||'')),'Designer-Wert im Datenblatt markiert (Wände '+r1.w+')');
+        ok(compute({...I,overrides:{w:2}},null,{...c0,designer:{w:7}}).w===2,'eigene Anpassung schlägt Designer');
+      }catch(e){ok(false,'Designer-Werte: '+e.message)} }
     /* Lüfter-Schwellen aus dem Orca-Profil: ABS-Slot bekommt die ABS-Werte (nicht die der PLA-Vorlage), Datenblatt zeigt sie */
     { try{ const c=orcaCooling('kobra_s1','0.4','abs');
         ok(c&&c.fullLayer===100&&c.coolTime===30&&c.overhangSpeed===80&&c.overhangThr==='25%'&&c.slowTime===3,'Orca-Kühlung ABS (Kobra S1): '+JSON.stringify(c));
