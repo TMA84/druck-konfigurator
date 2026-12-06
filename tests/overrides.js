@@ -11,13 +11,13 @@ const check = (n, ok, d) => { if (ok) pass++; else { fail++; console.log('FEHLER
 const I = { printer: 'kobra_s1', material: 'pla_hs', nozD: '0.4', nozM: 'steel_hardened', object: 'general', goal: 'balanced', load: 'medium', support: 'auto', supportLevel: 'balanced', thresh: '45' };
 const c = { getMat: K.getMat, settings: K.store.settings };
 const plain = K.compute(I, null, c);
-const r = K.compute({ ...I, overrides: { nozzle: 225, bed: 65, layer: 0.28, w: 5, inf: 40, pattern: 'Kubisch', sp_outer: 150, fan: 60, support: 'on', brim: '8 mm' } }, null, c);
+const r = K.compute({ ...I, overrides: { nozzle: 225, bed: 65, layer: 0.28, w: 5, inf: 40, pattern: 'Kubisch', sp_outer: 170, fan: 60, support: 'on', brim: '8 mm' } }, null, c);
 const val = (rr, k) => (K.plannedChanges(rr, 0, null).find(x => x.key === k) || {}).value;
 check('Düse 225 in der 3MF', val(r, 'nozzle_temperature') === '225');
 check('Bett 65 in der 3MF', val(r, 'hot_plate_temp') === '65');
 check('Schichthöhe 0,28', val(r, 'layer_height') === '0.28');
 check('5 Wände, 40 %, kubisch', val(r, 'wall_loops') === '5' && val(r, 'sparse_infill_density') === '40%' && val(r, 'sparse_infill_pattern') === 'cubic');
-check('Außenwand 150 mm/s, Lüfter 60 %', val(r, 'outer_wall_speed') === '150' && val(r, 'fan_max_speed') === '60');
+check('Außenwand 170 mm/s, Lüfter 60 %', val(r, 'outer_wall_speed') === '170' && val(r, 'fan_max_speed') === '60');
 check('Stützen an, Brim 8 mm', val(r, 'enable_support') === '1' && val(r, 'brim_width') === '8' && val(r, 'brim_type') === 'outer_only');
 const row = n => r.rows.find(x => x[0] === n) || [];
 check('Datenblatt markiert Düse mit Vorschlag', row('Düse')[1] === '225 °C' && row('Düse')[3] === true && /Vorschlag \d+ °C/.test(row('Düse')[2]), row('Düse'));
