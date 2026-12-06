@@ -2,6 +2,15 @@
 
 Alle nennenswerten Änderungen am Druck-Konfigurator. Versionen folgen [SemVer](https://semver.org/lang/de/): Hauptversion bei grundlegenden Änderungen, Nebenversion bei neuen Funktionen, Patch bei Fehlerbehebungen.
 
+## [10.63.0] – 2026-12-06
+
+### Geändert
+- **Kobra S1: schneller wie im Anycubic Slicer.** Die Tempo-Werte waren viel vorsichtiger als das Anycubic-Profil (bei PLA HS ausgewogen: Außenwand 100 statt 200, obere Fläche 60 statt 200, Lückenfüllung 30 statt 250, erste Schicht 20 statt 50 mm/s). Jetzt nutzt **Schneller Druck** das Tempo des Anycubic-Profils, bei mittlerer Belastung auch 2 Wände und 15 % Füllung. **Ausgewogen** liegt in der Mitte zwischen den bisherigen Werten und dem Profil, **Hohe Qualität** bleibt wie bisher. Volumenstrom, Höchstwerte des Druckers und Objekt-Vorgaben (wasserdicht, mehrfarbig, präzise) bremsen weiter, TPU ist ausgenommen. Mit Orca geprüft, „Box pieces“: Qualität 2,4 h, Ausgewogen 1,9 h, Schnell 1,6 h.
+
+### Neu
+- **Priorität „Maximales Tempo“.** Wände, Füllung, Flächen und Travel bis zur Höchstgeschwindigkeit des Druckers, die Beschleunigung bis zu seinem Höchstwert (Kobra S1: 600 mm/s, 20 000 mm/s²). Es bremst dann nur noch der Volumenstrom des Filaments. Die erste Schicht bleibt wie bei „Schnell“, und ein Hinweis warnt vor raueren Sichtflächen. „Box pieces“: 1,5 h.
+- Tests: Bedientest (Tempo je Priorität, Maximal, TPU, eigene Anpassung geht vor).
+
 ## [10.62.0] – 2026-12-06
 
 ### Neu

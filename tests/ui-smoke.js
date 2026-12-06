@@ -379,6 +379,17 @@ async function runSmoke(opts={}){
         ok(r1.w===7&&r1.ordered.flatMap(x=>x[1]).some(x=>x&&/esigner/.test(x[2]||'')),'Designer-Wert im Datenblatt markiert (Wände '+r1.w+')');
         ok(compute({...I,overrides:{w:2}},null,{...c0,designer:{w:7}}).w===2,'eigene Anpassung schlägt Designer');
       }catch(e){ok(false,'Designer-Werte: '+e.message)} }
+    /* Tempo Kobra S1 (2026-12-06): Schnell = Anycubic-Profil, Ausgewogen = Mitte, Qualität wie bisher, Maximal = Druckergrenzen */
+    { try{ const c0={getMat,settings:store.settings},run=g=>compute({...currentInput(),printer:'kobra_s1',material:'pla_hs',object:'general',goal:g,load:'medium',overrides:null},null,c0);
+        const q=run('quality'),b=run('balanced'),f=run('fast'),x=run('max');
+        ok(f.sp_outer===200&&f.sp_inner===300&&f.top===200&&f.sp_first===50&&f.w===2&&f.inf===15,'S1 Schnell = Anycubic-Profil: '+[f.sp_outer,f.sp_inner,f.top,f.sp_first,f.w,f.inf]);
+        ok(b.sp_outer===150&&b.sp_outer>q.sp_outer&&b.w===3,'S1 Ausgewogen dazwischen: '+[q.sp_outer,b.sp_outer,f.sp_outer]);
+        ok(q.sp_outer===80,'S1 Qualität unverändert: '+q.sp_outer);
+        ok(x.sp_outer===600&&x.sp_fill===600&&x.accel===20000&&x.sp_first===50&&x.warn.some(w=>/Maximal/.test(w)),'S1 Maximal: '+[x.sp_outer,x.sp_fill,x.accel,x.sp_first]);
+        const tp=compute({...currentInput(),printer:'kobra_s1',material:'tpu',object:'general',goal:'max',load:'medium',overrides:null},null,c0);
+        ok(tp.sp_outer<200,'TPU bleibt langsam auch bei Maximal: '+tp.sp_outer);
+        ok(compute({...currentInput(),printer:'kobra_s1',material:'pla_hs',goal:'fast',overrides:{sp_outer:90}},null,c0).sp_outer===90,'eigene Anpassung schlägt Schnell');
+      }catch(e){ok(false,'Tempo S1: '+e.message)} }
     /* Lüfter-Schwellen aus dem Orca-Profil: ABS-Slot bekommt die ABS-Werte (nicht die der PLA-Vorlage), Datenblatt zeigt sie */
     { try{ const c=orcaCooling('kobra_s1','0.4','abs');
         ok(c&&c.fullLayer===100&&c.coolTime===30&&c.overhangSpeed===80&&c.overhangThr==='25%'&&c.slowTime===3,'Orca-Kühlung ABS (Kobra S1): '+JSON.stringify(c));

@@ -65,6 +65,7 @@ I18N.add({
   "Priorität": "Priority",
   "Hohe Qualität": "High quality",
   "Schneller Druck": "Fast print",
+  "Maximales Tempo": "Maximum speed",
   "Maximale Stabilität": "Maximum strength",
   "Belastung": "Load",
   "Mittel": "Medium",

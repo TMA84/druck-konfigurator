@@ -111,6 +111,14 @@ function orcaWarningText(r){
 /* ================= ENGINE ================= */
 // I = {printer,material,nozD,nozM,object,goal,load,support,supportLevel,thresh}
 // ctx = {getMat, settings}; geom = Ergebnis von parseSTL oder null
+/* Tempo des Anycubic-Prozessprofils für den Kobra S1 (Orca-Vorlage js/orca-templates.js, Düse oder 0,4 mm) – null ohne Vorlage */
+function anycubicSpeeds(dSel){
+  const T=typeof ORCA_TEMPLATES!=='undefined'&&ORCA_TEMPLATES.kobra_s1,tp=T&&(T[dSel]||T['0.4']),s=tp&&tp.settings;
+  if(!s)return null;
+  const n=k=>{const v=parseFloat(String([].concat(s[k])[0]));return isFinite(v)?v:0};
+  return {outer:n('outer_wall_speed'),inner:n('inner_wall_speed'),fill:n('sparse_infill_speed'),top:n('top_surface_speed'),
+    gap:n('gap_infill_speed'),first:n('initial_layer_speed'),travel:n('travel_speed')};
+}
 function compute(I,geom,ctx){
   const printer=PRINTERS[I.printer]||PRINTERS.kobra_s1;
   const mk=I.material,o=I.object,g=I.goal,l=I.load,s=I.support,sl=I.supportLevel;
@@ -152,7 +160,7 @@ function compute(I,geom,ctx){
   const effectiveStatus=(m.status==='tested'&&!printer.testedOK)?'generic':m.status;
   const short=m.name;
   const base=Object.assign({},tpu?ob.tpu:ob.pla);
-  const pi=g==='quality'?0:g==='fast'?2:1;
+  const pi=g==='quality'?0:g==='fast'||g==='max'?2:1;   // „max“ = Maximales Tempo (2026-12-06): Grundlage wie „Schnell“
   const warn=[],danger=[];
   // Höchstwerte des Druckers (js/data.js printerLimits): Tempo und Beschleunigung nie darüber – auch keine Anpassung
   const lim=typeof printerLimits==='function'?printerLimits(printer):{},capped=[];
@@ -167,6 +175,26 @@ function compute(I,geom,ctx){
   const selFamily=(NOZZLE_MATERIALS[mSel]||NOZZLE_MATERIALS.steel_hardened).thermalFamily;
   let volF=N.v/R.v,tOff=0;
   if(selFamily!==refFamily){if(selFamily==='steel'){tOff=+S.steelOffset;volF*=+S.steelVol}else{tOff=-S.steelOffset;volF/=+S.steelVol}}
+  /* Kobra S1 (und S1 Max): Tempo am Anycubic-Profil ausrichten (2026-12-06 – im Anycubic Slicer Next druckten dieselben
+     Modelle deutlich schneller: Außenwand 200 statt 100, obere Fläche 200 statt 60, Lückenfüllung 250 statt 30 mm/s).
+     „Schnell“ = Profilwerte, „Ausgewogen“ = Mitte zwischen den bisherigen Werten und dem Profil, „Qualität“ wie bisher.
+     Volumenstrom, Druckergrenzen und Objekt-Vorgaben (wasserdicht, mehrfarbig, präzise) bremsen weiter; TPU nicht. */
+  const ap=s1&&!tpu&&pi>0?anycubicSpeeds(dSel):null;
+  if(ap){
+    const mix=(v,a)=>!(a>0)?v:pi===2?Math.max(v,a):Math.max(v,Math.round((v+a)/2/5)*5);
+    m.outer=m.outer.slice();m.inner=m.inner.slice();m.fill=m.fill.slice();
+    m.outer[pi]=mix(m.outer[pi],ap.outer);m.inner[pi]=mix(m.inner[pi],ap.inner);m.fill[pi]=mix(m.fill[pi],ap.fill);
+    m.top=mix(m.top,ap.top);m.gap=mix(m.gap,ap.gap);m.first=mix(m.first,ap.first);m.travel=mix(m.travel,ap.travel);
+  }
+  /* „Maximales Tempo“ (2026-12-06): Wände, Füllung, Flächen und Travel bis zur Höchstgeschwindigkeit des Druckers, Beschleunigung
+     bis zu seinem Höchstwert – tatsächlich bremst dann der Volumenstrom des Filaments. Erste Schicht wie „Schnell“ (Haftung). */
+  const maxMode=g==='max'&&!tpu&&!!lim.speed;
+  if(maxMode){
+    m.outer=m.outer.slice();m.inner=m.inner.slice();m.fill=m.fill.slice();
+    m.outer[2]=m.inner[2]=m.fill[2]=m.top=m.gap=m.travel=lim.speed;
+    if(lim.accel)m.accel=lim.accel;
+    warn.push(t('<b>Maximales Tempo:</b> bis {v} mm/s und {a} mm/s² – so schnell, wie der Volumenstrom des Filaments ({vol} mm³/s) zulässt. Außenwand und obere Flächen werden sichtbar rauer; für Sichtteile „Ausgewogen“ oder „Schnell“ wählen.',{v:lim.speed,a:lim.accel||'–',vol:de(m.maxVol,0)}));
+  }
   const maxVol=take('max_vol',Math.round(m.maxVol*volF*10)/10);
   // Filament-Werte: Vorschlag = Profil (alles unter „Werte für diesen Auftrag“ einstellbar, 2026-10-04)
   m.flow=take('flow',m.flow);m.zhop=take('zhop',m.zhop);m.gap=capS('sp_gap',take('sp_gap',m.gap));m.fanFirst=take('fan_first',+m.fanFirst||0);
@@ -179,7 +207,7 @@ function compute(I,geom,ctx){
 
   // Schichthöhe
   let layer=tpu?N.lh[1]:N.lh[pi];
-  if(!tpu&&o==='precision'&&g!=='fast')layer=Math.min(layer,N.lh[0]);
+  if(!tpu&&o==='precision'&&g!=='fast'&&g!=='max')layer=Math.min(layer,N.lh[0]);
   if(geom&&geom.z<4)layer=N.lh[0];
   layer=take('layer',layer);
 
@@ -187,7 +215,8 @@ function compute(I,geom,ctx){
   let w=base.w,tt=base.t,b=base.b,inf=base.i,pattern='Gyroid';
   const soft=!!ob.soft&&tpu;
   if(!soft){
-    if(l==='medium'){w+=1;inf+=5}
+    // Kobra S1 „Schnell“ wie das Anycubic-Profil: 2 Wände / 15 % bei mittlerer Belastung (hohe Belastung bleibt verstärkt)
+    if(l==='medium'&&!((ap||maxMode)&&pi===2)){w+=1;inf+=5}
     if(l==='high'){w+=2;inf=Math.max(inf,30);pattern='Gyroid oder Kubisch'}
     if(g==='strong'){w+=1;inf+=10;pattern='Gyroid oder Kubisch'}
     tt=Math.max(tt,Math.ceil(0.8/layer-1e-9));b=Math.max(b,Math.ceil(0.6/layer-1e-9));

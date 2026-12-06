@@ -261,6 +261,7 @@ I18N.add({
  'Ja – Baumstützen (angepasst)': 'Yes – tree supports (adjusted)',
  'Aus (angepasst)': 'Off (adjusted)',
  'Ja – Baumstützen (vom Designer)': 'Yes – tree supports (from the designer)',
+ '<b>Maximales Tempo:</b> bis {v} mm/s und {a} mm/s² – so schnell, wie der Volumenstrom des Filaments ({vol} mm³/s) zulässt. Außenwand und obere Flächen werden sichtbar rauer; für Sichtteile „Ausgewogen“ oder „Schnell“ wählen.': '<b>Maximum speed:</b> up to {v} mm/s and {a} mm/s² – as fast as the filament’s volumetric flow ({vol} mm³/s) allows. Outer walls and top surfaces get visibly rougher; choose “Balanced” or “Fast” for visible parts.',
  'Ja – Baumstützen': 'Yes – tree supports',
  'Meist nicht nötig – Vorschau prüfen': 'Usually not needed – check the preview',
  'Nur bei zwingender Geometrie': 'Only if the geometry requires it',
