@@ -1,0 +1,21 @@
+#!/bin/sh
+# Pre-commit-Hook (Vorlage aus Skill "sichere-entwicklung"): blockiert Commits mit Secrets.
+# Aktivieren im Repo:  git config core.hooksPath .githooks
+if command -v gitleaks >/dev/null 2>&1; then
+  CFG=""; [ -f .gitleaks.toml ] && CFG=".gitleaks.toml"
+  if ! gitleaks git --pre-commit --staged --redact --no-banner ${CFG:+--config "$CFG"}; then
+    echo "✖ Commit blockiert: gitleaks hat mögliche Secrets gefunden (siehe oben)."
+    echo "  Secret entfernen und in CI-Variablen/Secret-Store auslagern. Bereits gepushte Secrets rotieren."
+    exit 1
+  fi
+else
+  echo "⚠ gitleaks nicht installiert – Secret-Scan übersprungen (brew install gitleaks)."
+fi
+# Sensible Dateitypen nie committen
+BAD=$(git diff --cached --name-only --diff-filter=A | grep -E '(^|/)(\.env(\..*)?|.*\.pem|.*\.key|.*\.p12|.*\.pfx|.*\.tfstate(\.backup)?|credentials.*\.json|id_rsa.*|id_ed25519.*)$' | grep -vE '\.env\.example$|\.env\.sample$')
+if [ -n "$BAD" ]; then
+  echo "✖ Commit blockiert: sensible Datei(en) gestaged:"; echo "$BAD" | sed 's/^/   /'
+  echo "  In .gitignore aufnehmen. Absichtlich? Dann: git commit --no-verify (und im MR begründen)."
+  exit 1
+fi
+exit 0

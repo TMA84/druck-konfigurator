@@ -1,0 +1,9 @@
+# Secret-Scan (gitleaks): Standardregeln + projektspezifische Ausnahmen – jede mit Begründung
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Bewusste Ausnahmen"
+paths = [
+  '''(^|/)\.env\.example$''',
+]

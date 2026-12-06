@@ -1,0 +1,61 @@
+# Security-Gate: Secrets (gitleaks, ganze History), Abhängigkeiten (trivy fs), SAST (semgrep), Dockerfile (trivy config).
+# Ausnahmen mit Begründung: .gitleaksignore, .trivyignore. Der Image-Scan läuft vor dem Release (docker-image.yml, Job scan).
+name: Security
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  schedule:
+    - cron: "0 5 * * 1"   # wöchentlich: neue CVEs in bestehenden Abhängigkeiten finden
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # "true" = Findings melden, aber nicht failen (nur zum Nachrüsten in Repos mit Altlasten)
+  SECURITY_SOFT: "false"
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: |
+          CFG=""; [ -f .gitleaks.toml ] && CFG="/repo/.gitleaks.toml"
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 git /repo ${CFG:+--config "$CFG"} --redact --verbose \
+            || { echo "::error::Secrets gefunden – Secret rotieren, nicht nur löschen."; [ "$SECURITY_SOFT" = "true" ]; }
+
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: trivy fs (vuln)
+        run: |
+          docker run --rm -v "$PWD:/src" aquasec/trivy:0.77.0 fs --scanners vuln --ignorefile /src/.trivyignore \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src \
+            || { echo "::error::Verwundbare Abhängigkeiten (HIGH/CRITICAL)"; [ "$SECURITY_SOFT" = "true" ]; }
+
+  sast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: semgrep
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:1.188.0 \
+            semgrep scan --config p/default --severity ERROR --error --metrics off . \
+            || { echo "::error::SAST-Findings (ERROR)"; [ "$SECURITY_SOFT" = "true" ]; }
+
+  iac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: trivy config (Dockerfile, Terraform, Compose, K8s)
+        run: |
+          docker run --rm -v "$PWD:/src" aquasec/trivy:0.77.0 config --ignorefile /src/.trivyignore \
+            --severity HIGH,CRITICAL --exit-code 1 /src \
+            || { echo "::error::IaC-Fehlkonfiguration (HIGH/CRITICAL)"; [ "$SECURITY_SOFT" = "true" ]; }

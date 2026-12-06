@@ -4,7 +4,7 @@
 # danach ein gemeinsames Multi-Arch-Tag. Nutzen: NAS-Container (docker compose) und das Home-Assistant-Add-on
 # (TMA84/ha-addons, Ordner druck-konfigurator).
 # Gebaut wird erst, wenn die Tests (.github/workflows/tests.yml) für diesen Stand auf main grün sind – kein Image und
-# damit kein Release aus einem Stand mit Fehlern. Zuletzt legt der Job release die Version als GitHub-Release an. Von Hand: Run workflow (ohne Tests).
+# damit kein Release aus einem Stand mit Fehlern. Danach prüft der Job scan das Image (trivy). Zuletzt legt der Job release die Version als GitHub-Release an. Von Hand: Run workflow (ohne Tests).
 name: Container-Image
 
 on:
@@ -104,10 +104,34 @@ jobs:
           sha="${{ github.event.workflow_run.head_sha || github.sha }}"
           docker buildx imagetools create -t "$img:$v" -t "$img:latest" -t "$img:sha-${sha::7}" "$img:$v-amd64" "$img:$v-arm64"
 
+  # Image-Scan vor dem Release (trivy): HIGH/CRITICAL mit verfügbarem Fix stoppen Release und Add-on-Update.
+  # Begründete Ausnahmen in .trivyignore (z. B. Bibliotheken im OrcaSlicer-AppImage, die die CLI nie lädt).
+  scan:
+    needs: [build, manifest]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: trivy image (amd64 und arm64)
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          img="${{ needs.build.outputs.image }}:${{ needs.build.outputs.version }}"
+          for arch in amd64 arm64; do
+            docker run --rm -e TRIVY_USERNAME -e TRIVY_PASSWORD -v "$PWD:/src" aquasec/trivy:0.77.0 image \
+              --ignorefile /src/.trivyignore --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$img-$arch"
+          done
+
   # GitHub-Release je Version: oberste Version aus CHANGELOG.md („## [X.Y.Z] – Datum“) als Tag vX.Y.Z, Text = Abschnitt
   # dieser Version. Gibt es den Tag schon (oder steht oben „Unveröffentlicht“), passiert nichts.
   release:
-    needs: manifest
+    needs: [manifest, scan]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
