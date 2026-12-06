@@ -69,7 +69,7 @@ def _recv(sock):
 
 
 def _fetch_users():
-    """{Benutzer-ID: Admin?} über ws://supervisor/core/websocket."""
+    """{Benutzer-ID: Admin?} über den WebSocket des Supervisors (supervisor/core/websocket, internes Add-on-Netz ohne TLS)."""
     # Handshake von Hand: http.client puffert sonst die erste Nachricht (auth_required) hinter der 101-Antwort weg
     sock = socket.create_connection(SUPERVISOR, timeout=TIMEOUT_S)
     try:

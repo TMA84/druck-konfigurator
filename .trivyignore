@@ -1,0 +1,4 @@
+# Bewusst ignorierte Funde (trivy), geprüft 2026-12-06
+# swiper 7.2.0 (Prototype Pollution) steckt in den Begrüßungsseiten des OrcaSlicer-AppImages (opt/orca/resources/web).
+# Im Container läuft Orca nur über die Kommandozeile (--slice), diese Seiten werden nie geladen; beheben kann es nur Orca.
+CVE-2026-27212

@@ -76,6 +76,8 @@ Ausführlich: **[Handbuch](HANDBUCH.md)** (auch als [PDF](docs/Handbuch.pdf)).
 
 Bei jedem Push laufen die Tests auf GitHub (`.github/workflows/tests.yml`: Node, Python, OrcaSlicer, Bedientest).
 
+Sicherheit: `.github/workflows/security.yml` prüft bei jedem Push und wöchentlich auf Secrets (gitleaks), verwundbare Abhängigkeiten (trivy), SAST (semgrep) und das Dockerfile; vor jedem Release scannt `docker-image.yml` das Image. Nach dem Klonen einmal `git config core.hooksPath .githooks` – der Pre-Commit-Hook blockiert Commits mit Secrets. Lücken bitte vertraulich melden (siehe [SECURITY.md](SECURITY.md)).
+
 Reines HTML/CSS/JavaScript ohne Build-Schritt (`<script src>`, funktioniert auch über `file://`). Tests mit Node:
 
 ```

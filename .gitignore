@@ -3,3 +3,21 @@
 docs/handbuch.html
 node_modules/
 __pycache__/
+# Secrets & lokale Konfiguration (Standard sichere Entwicklung)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+.claude/settings.local.json
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.trivycache/
+.DS_Store
+.idea/

@@ -1,0 +1,5 @@
+# Fehlalarme in der History (gitleaks-Fingerprint), geprüft 2026-12-06:
+# tests/lan.py: TOKEN des nachgebauten Druckers im Test ("0123456789abcdef…"), kein echtes Geheimnis
+0d0c42b1784c73f8ca6d332d3555de58cf81285a:tests/lan.py:generic-api-key:25
+# js/store.js: Name des localStorage-Schlüssels ('kobraS1Konfigurator.v4'), kein Geheimnis
+461070ca8f0d0bf300f40eaca82478f60a33aa0c:js/store.js:generic-api-key:4
